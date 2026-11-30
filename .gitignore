@@ -1,0 +1,18 @@
+# Environnement virtuel Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Clés Cloud, Terraform et secrets (CRUCIAL)
+*.json
+.env
+keys/
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Fichiers système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
