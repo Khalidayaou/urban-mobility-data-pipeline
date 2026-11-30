@@ -16,3 +16,11 @@ keys/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Clés Cloud et variables secrètes
+*.json
+.env
+keys/
+
+data-lake/
+*.duckdb
