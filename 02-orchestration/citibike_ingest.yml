@@ -1,0 +1,34 @@
+﻿id: citibike_ingest
+namespace: urban_mobility
+
+variables:
+  year: "2024"
+  month: "01"
+
+tasks:
+  - id: download_and_extract
+    type: io.kestra.plugin.scripts.python.Script
+    taskRunner:
+      type: io.kestra.plugin.core.runner.Process
+    script: |
+      import os
+      import urllib.request
+      import zipfile
+
+      year = "{{ vars.year }}"
+      month = "{{ vars.month }}"
+      file_name = f"{year}{month}-citibike-tripdata.zip"
+      url = f"https://s3.amazonaws.com/tripdata/{file_name}"
+
+      os.makedirs("/data-lake/raw/citibike", exist_ok=True)
+      zip_path = f"/tmp/{file_name}"
+
+      print(f"Téléchargement depuis {url}...")
+      urllib.request.urlretrieve(url, zip_path)
+
+      print("Extraction dans /data-lake/raw/citibike...")
+      with zipfile.ZipFile(zip_path, "r") as zf:
+          zf.extractall("/data-lake/raw/citibike")
+
+      os.remove(zip_path)
+      print("Fichiers extraits :", os.listdir("/data-lake/raw/citibike"))

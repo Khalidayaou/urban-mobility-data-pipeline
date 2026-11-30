@@ -1,0 +1,46 @@
+services:
+  kestra:
+    image: kestra/kestra:latest
+    container_name: mobility_kestra
+    user: "root"
+    command: server standalone
+    volumes:
+      - kestra_data:/app/storage
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ../data-lake:/data-lake
+    environment:
+      KESTRA_CONFIGURATION: |
+        datasources:
+          postgres:
+            url: jdbc:postgresql://mobility_postgres:5432/kestra_db
+            driverClassName: org.postgresql.Driver
+            username: admin
+            password: password
+        kestra:
+          server:
+            basicAuth:
+              enabled: false
+          repository:
+            type: postgres
+          storage:
+            type: local
+            local:
+              basePath: /app/storage
+          queue:
+            type: postgres
+          tasks:
+            tmpDir:
+              path: /tmp/kestra-wd/tmp
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    networks:
+      - mobility_net
+
+volumes:
+  kestra_data:
+
+networks:
+  mobility_net:
+    external: true
+    name: 01-infrastructure_default
