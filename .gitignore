@@ -24,3 +24,6 @@ keys/
 
 data-lake/
 *.duckdb
+04-transformation/target/
+04-transformation/logs/
+04-transformation/dbt_packages/

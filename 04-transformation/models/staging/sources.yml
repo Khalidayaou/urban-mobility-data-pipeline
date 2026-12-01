@@ -1,0 +1,13 @@
+﻿version: 2
+
+sources:
+  - name: raw_citibike
+    database: mobility_db
+    schema: raw_citibike
+    tables:
+      - name: trips
+        columns:
+          - name: ride_id
+            tests:
+              - unique
+              - not_null

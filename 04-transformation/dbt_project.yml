@@ -1,0 +1,20 @@
+﻿name: 'urban_mobility_analytics'
+version: '1.0.0'
+config-version: 2
+
+profile: 'urban_mobility'
+
+model-paths: ["models"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  urban_mobility_analytics:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: analytics
