@@ -1,4 +1,4 @@
-﻿import glob
+import glob
 import os
 import dlt
 import pandas as pd
@@ -18,7 +18,8 @@ def citibike_trips_resource(data_dir: str):
 
 
 def run_pipeline():
-    raw_dir = os.path.join("data-lake", "raw", "citibike")
+    raw_dir = os.getenv("DATA_LAKE_DIR", os.path.join("data-lake", "raw", "citibike"))
+    pg_host = os.getenv("POSTGRES_HOST", "localhost")
 
     pipeline = dlt.pipeline(
         pipeline_name="citibike_postgres_pipeline",
@@ -26,10 +27,10 @@ def run_pipeline():
         dataset_name="raw_citibike",
     )
 
-    print("Démarrage du chargement vers PostgreSQL (schéma: raw_citibike)...")
+    print(f"Démarrage du chargement vers PostgreSQL ({pg_host}, schéma: raw_citibike)...")
     load_info = pipeline.run(
         citibike_trips_resource(raw_dir),
-        credentials="postgresql://admin:password@localhost:5432/mobility_db",
+        credentials=f"postgresql://admin:password@{pg_host}:5432/mobility_db",
     )
     print(load_info)
 

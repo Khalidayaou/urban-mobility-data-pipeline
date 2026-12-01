@@ -8,6 +8,8 @@ services:
       - kestra_data:/app/storage
       - /var/run/docker.sock:/var/run/docker.sock
       - ../data-lake:/data-lake
+      - ../03-ingestion:/app/03-ingestion
+      - ../04-transformation:/app/04-transformation
     environment:
       KESTRA_CONFIGURATION: |
         datasources:

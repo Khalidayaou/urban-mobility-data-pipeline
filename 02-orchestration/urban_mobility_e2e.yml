@@ -1,0 +1,67 @@
+id: urban_mobility_e2e
+namespace: urban_mobility
+
+inputs:
+  - id: year
+    type: STRING
+    defaults: "2024"
+  - id: month
+    type: STRING
+    defaults: "01"
+
+tasks:
+  - id: 1_extract_citibike_to_datalake
+    type: io.kestra.plugin.scripts.python.Script
+    taskRunner:
+      type: io.kestra.plugin.core.runner.Process
+    script: |
+      import glob
+      import os
+      import urllib.request
+      import zipfile
+
+      year = "{{ inputs.year }}"
+      month = "{{ inputs.month }}"
+      file_name = f"{year}{month}-citibike-tripdata.zip"
+      url = f"https://s3.amazonaws.com/tripdata/{file_name}"
+
+      target_dir = "/data-lake/raw/citibike"
+      os.makedirs(target_dir, exist_ok=True)
+
+      for old_file in glob.glob(os.path.join(target_dir, "*.csv")):
+          os.remove(old_file)
+
+      zip_path = f"/tmp/{file_name}"
+      print(f"Téléchargement depuis {url}...")
+      urllib.request.urlretrieve(url, zip_path)
+
+      print(f"Extraction dans {target_dir}...")
+      with zipfile.ZipFile(zip_path, "r") as zf:
+          zf.extractall(target_dir)
+
+      os.remove(zip_path)
+      print("Fichiers extraits :", os.listdir(target_dir))
+
+  - id: 2_load_datalake_to_postgres_dlt
+    type: io.kestra.plugin.scripts.python.Commands
+    taskRunner:
+      type: io.kestra.plugin.core.runner.Process
+    beforeCommands:
+      - pip install --quiet "dlt[postgres]" pandas
+    env:
+      DATA_LAKE_DIR: "/data-lake/raw/citibike"
+      POSTGRES_HOST: "mobility_postgres"
+    commands:
+      - python /app/03-ingestion/load_citibike_to_postgres.py
+
+  - id: 3_transform_and_test_dbt
+    type: io.kestra.plugin.scripts.shell.Commands
+    taskRunner:
+      type: io.kestra.plugin.core.runner.Process
+    beforeCommands:
+      - pip install --quiet dbt-postgres
+    env:
+      POSTGRES_HOST: "mobility_postgres"
+    commands:
+      - dbt run --project-dir /app/04-transformation --profiles-dir /app/04-transformation
+      - dbt test --project-dir /app/04-transformation --profiles-dir /app/04-transformation
