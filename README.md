@@ -63,3 +63,6 @@ Lancer le dashboard analytique Streamlit :
 Bash
 streamlit run 05-dashboard/app.py
 Accessible sur http://localhost:8501
+
+Lance ton Dashboard Streamlit (http://localhost:8501) :
+& "$env:USERPROFILE\anaconda3\envs\mobility-env\Scripts\streamlit.exe" run 05-dashboard/app.py
